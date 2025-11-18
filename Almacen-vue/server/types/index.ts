@@ -66,7 +66,6 @@ export interface MysqlResultSetHeader {
 
 // Tipo para articulo
 export interface Articulo {
-  // ultimas modificaciones que se hicieron
   id_articulo: number;
   nombre_articulo: string;
   descripcion?: string;
@@ -74,4 +73,48 @@ export interface Articulo {
   stock: number;
   id_empresa: number;
   fecha_registro: Date;
+}
+
+// Tipo para venta (sin estado y notas)
+export interface Venta {
+  id_venta: number;
+  id_usuario: number;
+  id_empresa: number;
+  fecha_venta: Date;
+  total: number;
+  metodo_pago: "efectivo" | "tarjeta" | "transferencia" | "otro";
+}
+
+// Tipo para detalle de venta
+export interface DetalleVenta {
+  id_detalle: number;
+  id_venta: number;
+  id_articulo: number;
+  cantidad: number;
+  precio_unitario: number;
+  subtotal: number;
+}
+
+// Tipo para crear una venta
+export interface CrearVentaRequest {
+  id_usuario: number;
+  id_empresa: number;
+  metodo_pago: "efectivo" | "tarjeta" | "transferencia" | "otro";
+  detalles: {
+    id_articulo: number;
+    cantidad: number;
+  }[];
+}
+
+// Tipo para venta completa con detalles
+export interface VentaCompleta extends Venta {
+  usuario_nombre?: string;
+  empresa_nombre?: string;
+  detalles?: DetalleVentaCompleto[];
+}
+
+// Tipo para detalle con info del artículo
+export interface DetalleVentaCompleto extends DetalleVenta {
+  nombre_articulo?: string;
+  descripcion?: string;
 }
