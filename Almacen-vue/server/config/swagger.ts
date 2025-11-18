@@ -185,7 +185,64 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
-        // fin ultimas modificicaciones que se hicieron
+        Venta: {
+          type: "object",
+          required: ["id_usuario", "id_empresa", "total", "metodo_pago"],
+          properties: {
+            id_venta: {
+              type: "integer",
+              description: "ID único de la venta",
+            },
+            id_usuario: {
+              type: "integer",
+              description: "ID del usuario que realizó la venta",
+            },
+            id_empresa: {
+              type: "integer",
+              description: "ID de la empresa",
+            },
+            fecha_venta: {
+              type: "string",
+              format: "date-time",
+              description: "Fecha de la venta",
+            },
+            total: {
+              type: "number",
+              format: "float",
+              description: "Total de la venta",
+            },
+            metodo_pago: {
+              type: "string",
+              enum: ["efectivo", "tarjeta", "transferencia", "otro"],
+              description: "Método de pago",
+            },
+          },
+        },
+        DetalleVenta: {
+          type: "object",
+          properties: {
+            id_detalle: {
+              type: "integer",
+            },
+            id_venta: {
+              type: "integer",
+            },
+            id_articulo: {
+              type: "integer",
+            },
+            cantidad: {
+              type: "integer",
+            },
+            precio_unitario: {
+              type: "number",
+              format: "float",
+            },
+            subtotal: {
+              type: "number",
+              format: "float",
+            },
+          },
+        },
       },
       securitySchemes: {
         bearerAuth: {

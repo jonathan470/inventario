@@ -8,7 +8,8 @@ import { testConnection } from "./config/db.js";
 import { setupSwagger } from "./config/swagger.js";
 import authRoutes from "./routes/auth.js";
 import empresasRoutes from "./routes/empresas.js";
-import articulosRoutes from "./routes/articulos.js"; // ultimas modificaciones que se hicieron
+import articulosRoutes from "./routes/articulos.js";
+import ventasRoutes from "./routes/ventas.js";
 
 // Cargar variables de entorno
 dotenv.config();
@@ -46,7 +47,8 @@ setupSwagger(app);
 // Rutas
 app.use("/api/auth", authRoutes);
 app.use("/api/empresas", empresasRoutes);
-app.use("/api/articulos", articulosRoutes); // ultimas modificaciones que se hicieron
+app.use("/api/articulos", articulosRoutes);
+app.use("/api/ventas", ventasRoutes);
 
 // Ruta raíz
 app.get("/", (req: Request, res: Response) => {
