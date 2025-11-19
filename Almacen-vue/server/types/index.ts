@@ -1,4 +1,4 @@
-// se crearon los tipos para las interfaces usadas en el proyecto
+// en resumen este archivo define varios tipos TypeScript utilizados en el servidor, incluyendo tipos para empresas, usuarios, autenticación, artículos, ventas y detalles de ventas. Estos tipos ayudan a garantizar la seguridad de tipos y la claridad en el código del servidor.
 
 // server/types/index.ts
 

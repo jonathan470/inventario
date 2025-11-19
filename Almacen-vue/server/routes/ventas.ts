@@ -1,4 +1,4 @@
-// esto es el archivo de rutas para la gestión de ventas
+// en resumen este codigo define las rutas y controladores para gestionar las ventas en una API RESTful utilizando Express y MySQL. Incluye operaciones CRUD (Crear, Leer, Actualizar, Eliminar) para ventas, así como la capacidad de obtener estadísticas de ventas por empresa. Además, utiliza Swagger para documentar las rutas de la API. Lo cual es esencial para la gestion de ventas en una aplicacion de almacen.
 
 // server/routes/ventas.ts
 import express, { Request, Response } from "express";

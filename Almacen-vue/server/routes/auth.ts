@@ -1,4 +1,4 @@
-// esto es el archivo de rutas para la autenticación de usuarios
+// en resumen este codigo define las rutas y controladores para la autenticación de usuarios en una API RESTful utilizando Express y MySQL. Incluye operaciones para registrar nuevos usuarios, iniciar sesión y verificar la disponibilidad de correos electrónicos. Además, utiliza Swagger para documentar las rutas de la API. Lo cual es esencial para manejar la seguridad y el acceso de los usuarios en una aplicación web.
 
 // server/routes/auth.ts
 import express, { Request, Response } from "express";

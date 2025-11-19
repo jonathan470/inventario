@@ -1,4 +1,4 @@
-// esto es el archivo de rutas para la gestión de artículos
+// en resumen este codigo define las rutas y controladores para gestionar los artículos en una API RESTful utilizando Express y MySQL. Incluye operaciones CRUD (Crear, Leer, Actualizar, Eliminar) para artículos, así como la capacidad de actualizar el stock de un artículo y obtener artículos por empresa. Además, utiliza Swagger para documentar las rutas de la API. Lo que es esencial para la gestion de inventarios en una aplicacion de almacen.
 
 // server/routes/articulos.ts
 import express, { Request, Response } from "express";

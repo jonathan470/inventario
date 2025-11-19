@@ -1,3 +1,7 @@
+// en resumen este codigo configura la conexión a una base de datos MySQL utilizando el paquete mysql2 en un entorno Node.js con TypeScript. Incluye la carga de un certificado SSL para conexiones seguras, la creación de un pool de conexiones para manejar múltiples solicitudes concurrentes, y funciones para probar la conexión y ejecutar consultas SQL de manera segura. Esto es esencial para interactuar con la base de datos en una aplicación web.
+
+// server/config/db.ts
+
 import mysql from "mysql2/promise";
 import mysqlBase from "mysql2";
 import fs from "fs";
