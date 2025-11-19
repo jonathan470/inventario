@@ -1,4 +1,4 @@
-// esto es el archivo principal del servidor Express
+// en resumen este codigo configura y arranca un servidor Express con varias rutas y middlewares, maneja errores y señales del sistema, y verifica la conexión a una base de datos MySQL antes de iniciar el servidor. Esto incluye CORS, logging, documentación Swagger, y rutas para autenticación, empresas, artículos y ventas. Tambien maneja rutas no encontradas y errores globales lo cual es esencial para una API REST robusta.
 
 // server/server.ts
 import express, { Application, Request, Response, NextFunction } from "express";

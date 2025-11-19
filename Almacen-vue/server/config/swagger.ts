@@ -1,3 +1,5 @@
+// en resumen este codigo configura la documentación de la API REST utilizando Swagger en un servidor Express. Define los esquemas de datos, rutas y seguridad para la API, permitiendo a los desarrolladores explorar y probar los endpoints de manera interactiva. Esto es esencial para mantener una documentación clara y accesible de la API.
+
 // server/config/swagger.ts
 import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
