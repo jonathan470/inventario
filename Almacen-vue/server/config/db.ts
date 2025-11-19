@@ -10,8 +10,17 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ruta absoluta al certificado (funciona en Render)
-const caPath = path.resolve(__dirname, "..", "config", "certs", "ca.pem");
+// Ruta al certificado dentro de DIST
+const caPath = path.join(__dirname, "../config/certs/ca.pem");
+
+let ca: Buffer | undefined;
+
+try {
+  ca = fs.readFileSync(caPath);
+  console.log("🔐 Certificado SSL cargado correctamente");
+} catch (err) {
+  console.error("⚠️ No se pudo cargar el certificado SSL:", err);
+}
 
 const dbConfig: mysql.PoolOptions = {
   host: process.env.DB_HOST,
@@ -24,16 +33,18 @@ const dbConfig: mysql.PoolOptions = {
   queueLimit: 0,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,
-  ssl: {
-    ca: fs.readFileSync(caPath),
-    rejectUnauthorized: true,
-  },
+  ssl: ca
+    ? {
+        ca,
+        rejectUnauthorized: true,
+      }
+    : undefined, // ← evita crash si Render no copió el archivo
 };
 
-// Pool
+// Pool principal
 const pool = mysql.createPool(dbConfig);
 
-// Logs opcionales
+// Pool para logs
 const poolBase = mysqlBase.createPool(dbConfig);
 poolBase.on("connection", () => console.log("🔗 Nueva conexión en pool"));
 poolBase.on("error", (err) => console.error("❌ Error pool:", err));
@@ -49,10 +60,7 @@ export const testConnection = async () => {
   }
 };
 
-export const query = async <T = any>(
-  sql: string,
-  params?: any[]
-): Promise<T> => {
+export const query = async <T = any>(sql: string, params?: any[]) => {
   try {
     const [results] = await pool.execute(sql, params);
     return results as T;
