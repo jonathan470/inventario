@@ -1,5 +1,3 @@
-// aqui va la configuracion de la base de datos la cual esta en mysql y se conecta con aiven
-
 import mysql from "mysql2/promise";
 import mysqlBase from "mysql2";
 import fs from "fs";
@@ -12,8 +10,8 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ruta fija al certificado dentro del build final
-const caPath = path.join(__dirname, "ca.pem");
+// Ruta absoluta al certificado (funciona en Render)
+const caPath = path.resolve(__dirname, "..", "config", "certs", "ca.pem");
 
 const dbConfig: mysql.PoolOptions = {
   host: process.env.DB_HOST,
@@ -32,27 +30,21 @@ const dbConfig: mysql.PoolOptions = {
   },
 };
 
-// Crear pool de conexiones
+// Pool
 const pool = mysql.createPool(dbConfig);
 
-// Versión sin promesas solo para logs
+// Logs opcionales
 const poolBase = mysqlBase.createPool(dbConfig);
+poolBase.on("connection", () => console.log("🔗 Nueva conexión en pool"));
+poolBase.on("error", (err) => console.error("❌ Error pool:", err));
 
-poolBase.on("connection", () => {
-  console.log("🔗 Nueva conexión establecida en el pool");
-});
-
-poolBase.on("error", (err) => {
-  console.error("❌ Error en el pool de conexiones:", err);
-});
-
-export const testConnection = async (): Promise<void> => {
+export const testConnection = async () => {
   try {
     const conn = await pool.getConnection();
-    console.log("✅ Conexión a MySQL (Aiven) establecida exitosamente");
+    console.log("✅ Conexión a MySQL exitosa");
     conn.release();
   } catch (error) {
-    console.error("❌ Error conectando a la base de datos:", error);
+    console.error("❌ Error conectando:", error);
     throw error;
   }
 };

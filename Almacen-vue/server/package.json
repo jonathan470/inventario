@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch server.ts",
     "start": "node dist/server.js",
-    "build": "tsc"
+    "build": "tsc && cp -r config ./dist/config"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
