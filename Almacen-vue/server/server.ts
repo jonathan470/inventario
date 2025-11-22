@@ -6,7 +6,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { testConnection } from "./config/db.js";
 import { setupSwagger } from "./config/swagger.js";
-import authRoutes from "./routes/auth.js";
+import authRoutes from "./routes/auth.mock.js";
 import empresasRoutes from "./routes/empresas.js";
 import articulosRoutes from "./routes/articulos.js";
 import ventasRoutes from "./routes/ventas.js";

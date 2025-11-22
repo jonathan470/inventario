@@ -1,32 +1,36 @@
 <template>
-  <div class="dashboard-wrapper">
+  <div class="dashboard">
     <h2 class="title">Dashboard</h2>
     <p class="subtitle">Resumen general de artículos y ventas</p>
 
-    <!-- Indicadores principales -->
-    <div class="stats">
-      <div class="stat-card highlight">
+    <!-- Cards de resumen -->
+    <div class="cards-container">
+      <div class="card card-success">
         <h3>Artículo con más stock</h3>
-        <p>{{ articuloMasStock?.nombre || 'N/A' }}</p>
-        <span>{{ articuloMasStock?.cantidad || 0 }} unidades</span>
+        <p class="card-main">
+          {{ maxStockArticulo?.nombre_articulo || "N/A" }}
+        </p>
+        <p class="card-detail">{{ maxStockArticulo?.stock || 0 }} unidades</p>
       </div>
 
-      <div class="stat-card warning">
+      <div class="card card-warning">
         <h3>Artículo por agotarse</h3>
-        <p>{{ articuloMenosStock?.nombre || 'N/A' }}</p>
-        <span>{{ articuloMenosStock?.cantidad || 0 }} unidades</span>
+        <p class="card-main">
+          {{ minStockArticulo?.nombre_articulo || "N/A" }}
+        </p>
+        <p class="card-detail">{{ minStockArticulo?.stock || 0 }} unidades</p>
       </div>
 
-      <div class="stat-card">
+      <div class="card card-info">
         <h3>Total Ventas</h3>
-        <p>${{ totalVentas }}</p>
+        <p class="card-main">${{ totalVentas.toFixed(2) }}</p>
       </div>
     </div>
 
-    <!-- Tabla de artículos -->
-    <div class="table-container">
+    <!-- Tabla de inventario -->
+    <div class="table-section">
       <h3>Inventario de artículos</h3>
-      <table>
+      <table class="data-table">
         <thead>
           <tr>
             <th>Artículo</th>
@@ -35,147 +39,163 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="art in articulos" :key="art.id">
-            <td>{{ art.nombre }}</td>
-            <td>{{ art.cantidad }}</td>
-            <td>${{ art.precio }}</td>
+          <tr v-for="articulo in articulos" :key="articulo.id_articulo">
+            <td>{{ articulo.nombre_articulo }}</td>
+            <td>{{ articulo.stock }}</td>
+            <td>${{ articulo.precio }}</td>
           </tr>
         </tbody>
       </table>
-    </div>
-
-    <!-- Información adicional -->
-    <div class="extra-info">
-      <h3>Información adicional</h3>
-      <p>Aquí puedes agregar métricas como ventas por mes, artículos más vendidos, etc.</p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from "vue";
+import { api } from "../services/api.js";
+import { endpoints } from "../services/endpoints.js";
 
-// Datos de ejemplo (luego vendrán de tu backend)
-const articulos = ref([
-  { id: 1, nombre: 'Caja grande', cantidad: 120, precio: 50 },
-  { id: 2, nombre: 'Caja pequeña', cantidad: 15, precio: 20 },
-  { id: 3, nombre: 'Palet', cantidad: 60, precio: 100 },
-]);
+const articulos = ref([]);
+const ventas = ref([]);
 
-const totalVentas = ref(25000);
+const maxStockArticulo = computed(() => {
+  if (articulos.value.length === 0) return {};
+  return articulos.value.reduce((max, a) => (a.stock > max.stock ? a : max));
+});
 
-// Computados para indicadores
-const articuloMasStock = computed(() =>
-  articulos.value.reduce((max, art) => (art.cantidad > max.cantidad ? art : max), articulos.value[0])
-);
+const minStockArticulo = computed(() => {
+  if (articulos.value.length === 0) return {};
+  return articulos.value.reduce((min, a) => (a.stock < min.stock ? a : min));
+});
 
-const articuloMenosStock = computed(() =>
-  articulos.value.reduce((min, art) => (art.cantidad < min.cantidad ? art : min), articulos.value[0])
-);
+const totalVentas = computed(() => {
+  return ventas.value.reduce((sum, v) => sum + v.total, 0);
+});
+
+const loadData = async () => {
+  try {
+    articulos.value = await api.get(endpoints.articulos.list);
+    ventas.value = await api.get(endpoints.ventas.list);
+  } catch (err) {
+    console.error("Error cargando datos:", err);
+  }
+};
+
+onMounted(() => {
+  loadData();
+});
 </script>
 
 <style scoped>
-.dashboard-wrapper {
-  background: #1f2029;
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-  color: #f5f5f5;
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: #ffeba7;
-  margin-bottom: 8px;
+  margin: 0;
 }
 
 .subtitle {
-  color: #cfcfcf;
-  margin-bottom: 24px;
-}
-
-/* Indicadores */
-.stats {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 32px;
-}
-
-.stat-card {
-  flex: 1;
-  background: #2a2b38;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-}
-
-.stat-card h3 {
-  margin: 0 0 10px;
-  font-size: 16px;
-  color: #ffeba7;
-}
-
-.stat-card p {
+  color: #b0b0b0;
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
 }
 
-.stat-card span {
-  display: block;
-  margin-top: 6px;
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  padding: 24px;
+  border-radius: 12px;
+  border: 2px solid;
+  background: rgba(255, 235, 167, 0.05);
+}
+
+.card h3 {
+  margin: 0 0 12px;
   font-size: 13px;
-  color: #cfcfcf;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
 }
 
-.stat-card.highlight {
-  border: 2px solid #4caf50; /* verde para más stock */
+.card-main {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f5f5f5;
 }
 
-.stat-card.warning {
-  border: 2px solid #f44336; /* rojo para menos stock */
+.card-detail {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.7;
 }
 
-/* Tabla */
-.table-container {
-  margin-bottom: 32px;
+.card-success {
+  border-color: #4caf50;
+  color: #4caf50;
 }
 
-.table-container h3 {
-  margin-bottom: 12px;
+.card-warning {
+  border-color: #ff9800;
+  color: #ff9800;
+}
+
+.card-info {
+  border-color: #2196f3;
+  color: #2196f3;
+}
+
+.table-section {
+  background: rgba(255, 235, 167, 0.03);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #3a3b49;
+}
+
+.table-section h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
   color: #ffeba7;
 }
 
-table {
+.data-table {
   width: 100%;
   border-collapse: collapse;
-  background: #2a2b38;
-  border-radius: 10px;
-  overflow: hidden;
 }
 
-th, td {
+.data-table thead {
+  border-bottom: 2px solid #3a3b49;
+}
+
+.data-table th {
   padding: 12px;
   text-align: left;
-  border-bottom: 1px solid #3a3b49;
-}
-
-th {
-  color: #ffeba7;
   font-weight: 600;
+  font-size: 13px;
+  color: #ffeba7;
+  text-transform: uppercase;
 }
 
-td {
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #3a3b49;
+  font-size: 14px;
   color: #e0e0e0;
 }
 
-/* Extra info */
-.extra-info {
-  background: #2a2b38;
-  padding: 20px;
-  border-radius: 10px;
-  color: #cfcfcf;
+.data-table tbody tr:hover {
+  background: rgba(255, 235, 167, 0.05);
 }
 </style>

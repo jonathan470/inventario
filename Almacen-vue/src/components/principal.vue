@@ -4,9 +4,24 @@
     <header class="app-header">
       <h1 class="logo">Warehouse Management</h1>
       <nav class="nav-bar">
-        <router-link to="/dashboard" class="nav-link">Dashboard</router-link>
-        <router-link to="/articulos" class="nav-link">Artículos</router-link>
-        <router-link to="/ventas" class="nav-link">Ventas</router-link>
+        <router-link
+          to="/principal/dashboard"
+          class="nav-link"
+          active-class="active"
+          >Dashboard</router-link
+        >
+        <router-link
+          to="/principal/articulos"
+          class="nav-link"
+          active-class="active"
+          >Artículos</router-link
+        >
+        <router-link
+          to="/principal/ventas"
+          class="nav-link"
+          active-class="active"
+          >Ventas</router-link
+        >
         <button class="logout-btn" @click="logout">Cerrar Sesión</button>
       </nav>
     </header>
@@ -25,13 +40,14 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import { useRouter } from "vue-router";
+import { setCurrentUser } from "../services/api.js";
 
 const router = useRouter();
 
 const logout = () => {
-  // Aquí puedes limpiar tokens o sesión si usas auth
-  router.push('/login');
+  setCurrentUser(null);
+  router.push("/login");
 };
 </script>
 
@@ -40,21 +56,21 @@ const logout = () => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #121318; /* mismo fondo que login */
+  background: #121318;
   color: #f5f5f5;
 }
 
-/* Header */
 .app-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: #2a2b38;
   padding: 16px 32px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .logo {
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
   color: #ffeba7;
@@ -71,10 +87,14 @@ const logout = () => {
   text-decoration: none;
   font-weight: 500;
   transition: color 0.3s ease;
+  padding: 8px 12px;
+  border-radius: 6px;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.active {
   color: #ffeba7;
+  background: rgba(255, 235, 167, 0.1);
 }
 
 .logout-btn {
@@ -92,17 +112,12 @@ const logout = () => {
   background: #efd987;
 }
 
-/* Section dinámico */
 .app-content {
   flex: 1;
   padding: 32px;
   background: #1f2029;
-  border-radius: 12px;
-  margin: 20px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
 }
 
-/* Footer */
 .app-footer {
   background: #2a2b38;
   text-align: center;
@@ -110,5 +125,10 @@ const logout = () => {
   font-size: 13px;
   color: #a8a8ae;
   border-top: 1px solid #3a3b49;
+  margin-top: auto;
+}
+
+.app-footer p {
+  margin: 4px 0;
 }
 </style>

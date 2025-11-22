@@ -11,17 +11,33 @@
       <!-- Formulario a la derecha -->
       <div class="card-form">
         <h2 class="title">Warehouse Management</h2>
-        <p class="subtitle">Welcome Back. Enter your credentials to access your dashboard.</p>
+        <p class="subtitle">
+          Welcome Back. Enter your credentials to access your dashboard.
+        </p>
 
         <form @submit.prevent="handleLogin" class="form">
           <div class="field">
             <label>Email</label>
-            <input v-model="email" type="email" placeholder="yourname@company.com" required />
+            <input
+              v-model="email"
+              type="email"
+              placeholder="admin@techsolutions.com"
+              required
+            />
           </div>
 
           <div class="field">
             <label>Password</label>
-            <input v-model="password" type="password" placeholder="Enter your password" required />
+            <input
+              v-model="password"
+              type="password"
+              placeholder="admin123"
+              required
+            />
+          </div>
+
+          <div v-if="errorMessage" class="error-message">
+            {{ errorMessage }}
           </div>
 
           <div class="row options">
@@ -29,7 +45,9 @@
             <a href="#" class="forgot">Forgot Password?</a>
           </div>
 
-          <button type="submit" class="btn-primary">LOGIN</button>
+          <button type="submit" class="btn-primary" :disabled="loading">
+            {{ loading ? "Logging in..." : "LOGIN" }}
+          </button>
         </form>
 
         <p class="footer">© 2025 Warehouse Inc. All rights reserved.</p>
@@ -39,26 +57,42 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { api } from '../services/api.js';
-import { endpoints } from '../services/endpoints.js';
-import warehouseImg from '../assets/warehouse.jpg';
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { api, setCurrentUser } from "../services/api.js";
+import { endpoints } from "../services/endpoints.js";
+import warehouseImg from "../assets/warehouse.jpg";
 
-const email = ref('');
-const password = ref('');
+const email = ref("");
+const password = ref("");
+const errorMessage = ref("");
+const loading = ref(false);
 const router = useRouter();
 
 const handleLogin = async () => {
   try {
-    await api.post(endpoints.auth.login, {
-      email: email.value,
-      password: password.value,
+    loading.value = true;
+    errorMessage.value = "";
+
+    console.log("Intentando login con:", email.value);
+
+    const response = await api.post(endpoints.auth.login, {
+      correo_corporativo: email.value,
+      contraseña: password.value,
     });
-    router.push('/principal');
+
+    console.log("Login exitoso:", response);
+
+    // Guardar usuario en sesión
+    setCurrentUser(response.user);
+
+    // Redirigir al dashboard
+    router.push("/principal/dashboard");
   } catch (err) {
-    alert('Login failed');
-    console.error(err);
+    errorMessage.value = err.message || "Credenciales inválidas";
+    console.error("Error en login:", err);
+  } finally {
+    loading.value = false;
   }
 };
 </script>
@@ -75,14 +109,13 @@ const handleLogin = async () => {
 .login-card {
   display: flex;
   width: 800px;
-  height: 500px; /* aumentamos la altura total */
+  height: 500px;
   background: #2a2b38;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 
-/* Imagen más grande y estirada verticalmente */
 .image-side {
   flex: 1;
   display: flex;
@@ -93,12 +126,12 @@ const handleLogin = async () => {
 }
 
 .image-box {
-  width: 90%;          /* más ancho */
-  height: 100%;        /* ocupa toda la altura disponible */
+  width: 90%;
+  height: 100%;
   border: 3px solid #ffeba7;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -107,11 +140,10 @@ const handleLogin = async () => {
 .image-box img {
   width: 100%;
   height: 100%;
-  object-fit: cover;   /* se estira manteniendo proporción */
+  object-fit: cover;
   object-position: center;
 }
 
-/* Formulario */
 .card-form {
   flex: 1.2;
   padding: 40px;
@@ -165,6 +197,14 @@ const handleLogin = async () => {
   color: #9a9aa3;
 }
 
+.error-message {
+  background: #f44336;
+  color: white;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
 .options {
   display: flex;
   justify-content: space-between;
@@ -192,6 +232,10 @@ const handleLogin = async () => {
 }
 .btn-primary:hover {
   background: #efd987;
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .footer {

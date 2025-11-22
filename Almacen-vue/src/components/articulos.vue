@@ -1,48 +1,51 @@
 <template>
-  <div class="articulos-wrapper">
-    <h2 class="title">Gestión de Artículos</h2>
-    <p class="subtitle">Agrega, edita y elimina artículos del inventario</p>
+  <div class="articulos">
+    <div class="header-section">
+      <h2 class="title">Artículos</h2>
+      <button class="btn-add" @click="showForm = !showForm">
+        {{ showForm ? "Cancelar" : "+ Nuevo Artículo" }}
+      </button>
+    </div>
 
-    <!-- Botón para mostrar formulario -->
-    <button class="btn-primary" @click="toggleForm">
-      {{ showForm ? 'Cerrar Formulario' : 'Agregar Artículo' }}
-    </button>
-
-    <!-- Formulario -->
-    <div v-if="showForm" class="form-container">
-      <form @submit.prevent="handleSubmit" class="form">
-        <div class="field">
-          <label>Nombre</label>
-          <input v-model="form.nombre" type="text" required />
+    <!-- Formulario para agregar -->
+    <div v-if="showForm" class="form-section">
+      <h3>Agregar nuevo artículo</h3>
+      <form @submit.prevent="addArticulo" class="form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input v-model="newArticulo.nombre_articulo" type="text" required />
+          </div>
+          <div class="form-group">
+            <label>Descripción</label>
+            <input v-model="newArticulo.descripcion" type="text" />
+          </div>
         </div>
-
-        <div class="field">
-          <label>Descripción</label>
-          <input v-model="form.descripcion" type="text" required />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio</label>
+            <input
+              v-model.number="newArticulo.precio"
+              type="number"
+              step="0.01"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input v-model.number="newArticulo.stock" type="number" required />
+          </div>
         </div>
-
-        <div class="field">
-          <label>Precio</label>
-          <input v-model="form.precio" type="number" required />
-        </div>
-
-        <div class="field">
-          <label>Stock</label>
-          <input v-model="form.stock" type="number" required />
-        </div>
-
-        <button type="submit" class="btn-primary">
-          {{ editMode ? 'Actualizar' : 'Agregar' }}
-        </button>
+        <button type="submit" class="btn-submit">Guardar Artículo</button>
       </form>
     </div>
 
-    <!-- Lista de artículos -->
-    <div class="table-container">
-      <h3>Lista de Artículos</h3>
-      <table>
+    <!-- Tabla de artículos -->
+    <div class="table-section">
+      <table class="data-table">
         <thead>
           <tr>
+            <th>ID</th>
             <th>Nombre</th>
             <th>Descripción</th>
             <th>Precio</th>
@@ -51,14 +54,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="art in articulos" :key="art.id">
-            <td>{{ art.nombre }}</td>
-            <td>{{ art.descripcion }}</td>
-            <td>${{ art.precio }}</td>
-            <td>{{ art.stock }}</td>
+          <tr v-for="articulo in articulos" :key="articulo.id_articulo">
+            <td>{{ articulo.id_articulo }}</td>
+            <td>{{ articulo.nombre_articulo }}</td>
+            <td>{{ articulo.descripcion }}</td>
+            <td>${{ articulo.precio }}</td>
+            <td>{{ articulo.stock }}</td>
             <td>
-              <button class="btn-secondary" @click="editArticulo(art)">Editar</button>
-              <button class="btn-danger" @click="deleteArticulo(art.id)">Eliminar</button>
+              <button class="btn-edit">Editar</button>
+              <button class="btn-delete">Eliminar</button>
             </td>
           </tr>
         </tbody>
@@ -68,148 +72,208 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { api } from '../services/api.js';
-import { endpoints } from '../services/endpoints.js';
+import { ref, onMounted } from "vue";
+import { api } from "../services/api.js";
+import { endpoints } from "../services/endpoints.js";
 
 const articulos = ref([]);
 const showForm = ref(false);
-const editMode = ref(false);
-const form = ref({ id: null, nombre: '', descripcion: '', precio: 0, stock: 0 });
-
-// Cargar artículos al montar
-onMounted(async () => {
-  await fetchArticulos();
+const newArticulo = ref({
+  nombre_articulo: "",
+  descripcion: "",
+  precio: 0,
+  stock: 0,
+  id_empresa: 1,
 });
 
-const fetchArticulos = async () => {
+const loadArticulos = async () => {
   try {
-    const { data } = await api.get(endpoints.articulos.list);
-    articulos.value = data;
+    articulos.value = await api.get(endpoints.articulos.list);
   } catch (err) {
-    console.error('Error al cargar artículos', err);
+    console.error("Error cargando artículos:", err);
   }
 };
 
-const toggleForm = () => {
-  showForm.value = !showForm.value;
-  if (!showForm.value) resetForm();
-};
-
-const handleSubmit = async () => {
+const addArticulo = async () => {
   try {
-    if (editMode.value) {
-      await api.put(`${endpoints.articulos.update}/${form.value.id}`, form.value);
-    } else {
-      await api.post(endpoints.articulos.create, form.value);
-    }
-    await fetchArticulos();
-    resetForm();
+    const response = await api.post(
+      endpoints.articulos.create,
+      newArticulo.value
+    );
+    articulos.value.push(response);
+    newArticulo.value = {
+      nombre_articulo: "",
+      descripcion: "",
+      precio: 0,
+      stock: 0,
+      id_empresa: 1,
+    };
     showForm.value = false;
   } catch (err) {
-    console.error('Error al guardar artículo', err);
+    console.error("Error agregando artículo:", err);
   }
 };
 
-const editArticulo = (art) => {
-  form.value = { ...art };
-  editMode.value = true;
-  showForm.value = true;
-};
-
-const deleteArticulo = async (id) => {
-  try {
-    await api.delete(`${endpoints.articulos.delete}/${id}`);
-    await fetchArticulos();
-  } catch (err) {
-    console.error('Error al eliminar artículo', err);
-  }
-};
-
-const resetForm = () => {
-  form.value = { id: null, nombre: '', descripcion: '', precio: 0, stock: 0 };
-  editMode.value = false;
-};
+onMounted(() => {
+  loadArticulos();
+});
 </script>
 
 <style scoped>
-.articulos-wrapper {
-  background: #1f2029;
-  padding: 32px;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-  color: #f5f5f5;
+.articulos {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: #ffeba7;
-  margin-bottom: 8px;
+  margin: 0;
 }
 
-.subtitle {
-  color: #cfcfcf;
-  margin-bottom: 24px;
-}
-
-.btn-primary {
+.btn-add {
   background: #ffeba7;
   color: #2a2b38;
   border: none;
-  border-radius: 8px;
   padding: 10px 16px;
+  border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  margin-bottom: 20px;
+  transition: background 0.3s;
 }
-.btn-primary:hover { background: #efd987; }
 
-.btn-secondary {
+.btn-add:hover {
+  background: #efd987;
+}
+
+.form-section {
+  background: rgba(255, 235, 167, 0.05);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #3a3b49;
+}
+
+.form-section h3 {
+  margin: 0 0 16px;
+  color: #ffeba7;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e9e9e9;
+}
+
+.form-group input {
+  padding: 10px 12px;
+  border: 1px solid #3a3b49;
+  border-radius: 6px;
+  background: #1f2029;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.btn-submit {
   background: #4caf50;
-  color: #fff;
+  color: white;
   border: none;
+  padding: 12px;
   border-radius: 6px;
-  padding: 6px 12px;
+  font-weight: 600;
   cursor: pointer;
-  margin-right: 8px;
-}
-.btn-secondary:hover { background: #45a049; }
-
-.btn-danger {
-  background: #f44336;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.btn-danger:hover { background: #d32f2f; }
-
-.table-container {
-  margin-top: 20px;
+  transition: background 0.3s;
 }
 
-table {
+.btn-submit:hover {
+  background: #45a049;
+}
+
+.table-section {
+  background: rgba(255, 235, 167, 0.03);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #3a3b49;
+  overflow-x: auto;
+}
+
+.data-table {
   width: 100%;
   border-collapse: collapse;
-  background: #2a2b38;
-  border-radius: 10px;
-  overflow: hidden;
 }
 
-th, td {
+.data-table thead {
+  border-bottom: 2px solid #3a3b49;
+}
+
+.data-table th {
   padding: 12px;
   text-align: left;
-  border-bottom: 1px solid #3a3b49;
-}
-
-th {
-  color: #ffeba7;
   font-weight: 600;
+  font-size: 13px;
+  color: #ffeba7;
+  text-transform: uppercase;
 }
 
-td {
-    color: #e0e0e0;
-  }
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #3a3b49;
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(255, 235, 167, 0.05);
+}
+
+.btn-edit,
+.btn-delete {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-right: 6px;
+  transition: opacity 0.3s;
+}
+
+.btn-edit {
+  background: #2196f3;
+  color: white;
+}
+
+.btn-delete {
+  background: #f44336;
+  color: white;
+}
+
+.btn-edit:hover,
+.btn-delete:hover {
+  opacity: 0.8;
+}
 </style>

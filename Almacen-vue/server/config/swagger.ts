@@ -49,6 +49,11 @@ const options: swaggerJsdoc.Options = {
               description: "Fecha de registro",
             },
           },
+          example: {
+            id_empresa: 1,
+            nombre_empresa: "TechSolutions",
+            fecha_registro: "2024-01-15T10:30:00Z",
+          },
         },
         Usuario: {
           type: "object",
@@ -245,6 +250,69 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        ArticulosEjemplo: {
+          type: "array",
+          items: { $ref: "#/components/schemas/Articulo" },
+          example: [
+            {
+              id_articulo: 1,
+              nombre_articulo: "Laptop HP",
+              descripcion: "Laptop 15.6 pulgadas",
+              precio: 1200.5,
+              stock: 15,
+              id_empresa: 1,
+              fecha_registro: "2024-01-15T10:30:00Z",
+            },
+            {
+              id_articulo: 2,
+              nombre_articulo: "Mouse Logitech",
+              descripcion: "Mouse inalámbrico",
+              precio: 25.99,
+              stock: 50,
+              id_empresa: 1,
+              fecha_registro: "2024-01-15T10:30:00Z",
+            },
+            {
+              id_articulo: 3,
+              nombre_articulo: "Teclado Mecánico",
+              descripcion: "Teclado RGB",
+              precio: 89.99,
+              stock: 5,
+              id_empresa: 1,
+              fecha_registro: "2024-01-15T10:30:00Z",
+            },
+          ],
+        },
+        VentasEjemplo: {
+          type: "array",
+          items: { $ref: "#/components/schemas/Venta" },
+          example: [
+            {
+              id_venta: 1,
+              id_usuario: 1,
+              id_empresa: 1,
+              fecha_venta: "2024-01-20T14:30:00Z",
+              total: 1336.48,
+              metodo_pago: "tarjeta",
+            },
+            {
+              id_venta: 2,
+              id_usuario: 2,
+              id_empresa: 1,
+              fecha_venta: "2024-01-21T09:15:00Z",
+              total: 250.5,
+              metodo_pago: "efectivo",
+            },
+            {
+              id_venta: 3,
+              id_usuario: 1,
+              id_empresa: 1,
+              fecha_venta: "2024-01-22T16:45:00Z",
+              total: 1500,
+              metodo_pago: "transferencia",
+            },
+          ],
+        },
       },
       securitySchemes: {
         bearerAuth: {
@@ -259,6 +327,328 @@ const options: swaggerJsdoc.Options = {
         bearerAuth: [],
       },
     ],
+    paths: {
+      "/api/auth/login": {
+        post: {
+          tags: ["Autenticación"],
+          summary: "Login de usuario",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/LoginRequest",
+                },
+                example: {
+                  correo_corporativo: "admin@techsolutions.com",
+                  contraseña: "admin123",
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: "Login exitoso",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      token: {
+                        type: "string",
+                      },
+                      user: {
+                        $ref: "#/components/schemas/Usuario",
+                      },
+                    },
+                  },
+                  example: {
+                    token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    user: {
+                      id_usuario: 1,
+                      correo_corporativo: "admin@techsolutions.com",
+                      nombre_completo: "Administrador General",
+                      id_empresa: 1,
+                      activo: true,
+                    },
+                  },
+                },
+              },
+            },
+            401: {
+              description: "Credenciales inválidas",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/Error",
+                  },
+                  example: {
+                    error: "Usuario no encontrado",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/articulos": {
+        get: {
+          tags: ["Artículos"],
+          summary: "Obtener todos los artículos",
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          responses: {
+            200: {
+              description: "Lista de artículos",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/ArticulosEjemplo",
+                  },
+                },
+              },
+            },
+            401: {
+              description: "No autorizado",
+            },
+          },
+        },
+        post: {
+          tags: ["Artículos"],
+          summary: "Crear nuevo artículo",
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/Articulo",
+                },
+                example: {
+                  nombre_articulo: "Monitor LG 24",
+                  descripcion: "Monitor Full HD",
+                  precio: 250,
+                  stock: 20,
+                  id_empresa: 1,
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+              description: "Artículo creado exitosamente",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/Articulo",
+                  },
+                  example: {
+                    id_articulo: 4,
+                    nombre_articulo: "Monitor LG 24",
+                    descripcion: "Monitor Full HD",
+                    precio: 250,
+                    stock: 20,
+                    id_empresa: 1,
+                    fecha_registro: "2024-01-25T10:30:00Z",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/articulos/{id}": {
+        get: {
+          tags: ["Artículos"],
+          summary: "Obtener artículo por ID",
+          parameters: [
+            {
+              name: "id",
+              in: "path",
+              required: true,
+              schema: {
+                type: "integer",
+              },
+            },
+          ],
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          responses: {
+            200: {
+              description: "Artículo encontrado",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/Articulo",
+                  },
+                  example: {
+                    id_articulo: 1,
+                    nombre_articulo: "Laptop HP",
+                    descripcion: "Laptop 15.6 pulgadas",
+                    precio: 1200.5,
+                    stock: 15,
+                    id_empresa: 1,
+                    fecha_registro: "2024-01-15T10:30:00Z",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/ventas": {
+        get: {
+          tags: ["Ventas"],
+          summary: "Obtener todas las ventas",
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          responses: {
+            200: {
+              description: "Lista de ventas",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/VentasEjemplo",
+                  },
+                },
+              },
+            },
+          },
+        },
+        post: {
+          tags: ["Ventas"],
+          summary: "Crear nueva venta",
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  $ref: "#/components/schemas/Venta",
+                },
+                example: {
+                  id_usuario: 1,
+                  id_empresa: 1,
+                  total: 500,
+                  metodo_pago: "tarjeta",
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+              description: "Venta creada exitosamente",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/Venta",
+                  },
+                  example: {
+                    id_venta: 4,
+                    id_usuario: 1,
+                    id_empresa: 1,
+                    fecha_venta: "2024-01-25T14:30:00Z",
+                    total: 500,
+                    metodo_pago: "tarjeta",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/ventas/{id}": {
+        get: {
+          tags: ["Ventas"],
+          summary: "Obtener venta por ID",
+          parameters: [
+            {
+              name: "id",
+              in: "path",
+              required: true,
+              schema: {
+                type: "integer",
+              },
+            },
+          ],
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          responses: {
+            200: {
+              description: "Venta encontrada",
+              content: {
+                "application/json": {
+                  schema: {
+                    $ref: "#/components/schemas/Venta",
+                  },
+                  example: {
+                    id_venta: 1,
+                    id_usuario: 1,
+                    id_empresa: 1,
+                    fecha_venta: "2024-01-20T14:30:00Z",
+                    total: 1336.48,
+                    metodo_pago: "tarjeta",
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/empresas": {
+        get: {
+          tags: ["Empresas"],
+          summary: "Obtener todas las empresas",
+          security: [
+            {
+              bearerAuth: [],
+            },
+          ],
+          responses: {
+            200: {
+              description: "Lista de empresas",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "array",
+                    items: {
+                      $ref: "#/components/schemas/Empresa",
+                    },
+                  },
+                  example: [
+                    {
+                      id_empresa: 1,
+                      nombre_empresa: "TechSolutions",
+                      fecha_registro: "2024-01-15T10:30:00Z",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
   apis: ["./routes/*.ts"], // Path a los archivos con anotaciones
 };
